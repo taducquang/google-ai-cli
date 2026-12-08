@@ -1,0 +1,23 @@
+services:
+  google-ai-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: local/google-ai-cli:latest
+    container_name: google-ai-cli
+    hostname: google-ai-cli
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    environment:
+      TERM: xterm-256color
+      # Prompts CLI OAuth flows to print headless copy-paste login URLs instead of opening xdg-open
+      SSH_CONNECTION: "127.0.0.1 22 127.0.0.1 22"
+      NO_BROWSER: "true"
+    volumes:
+      - ai-cli-home:/home/dev
+      - ai-cli-workspace:/workspace
+
+volumes:
+  ai-cli-home:
+  ai-cli-workspace:

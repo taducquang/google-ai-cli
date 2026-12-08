@@ -5,7 +5,6 @@ Lightweight, multi-architecture (`linux/amd64` & `linux/arm64`) always-on Docker
 ## Bundled CLIs & Tools
 
 - **Antigravity CLI (`agy`)** — installed via official `https://antigravity.google/cli/install.sh`
-- **Gemini CLI (`gemini`)** — installed via `@google/gemini-cli`
 - **Google Colab CLI (`colab`)** — installed via `google-colab-cli` (`uv tool`)
 - **Google Cloud CLI (`gcloud`)** — installed via Google's official `google-cloud-cli` apt repository (GCP, Vertex AI, and headless ADC auth for Colab/Antigravity)
 - **Utilities** — `node` 24 LTS (Debian 13 Trixie), `python3` (3.13), `uv`, `git`, `tmux`, `ripgrep`, `jq`, `curl`, `openssh-client`, `tini`, running as non-root user `dev` (UID `1000`, passwordless `sudo`)
@@ -23,7 +22,6 @@ Verify all CLIs are installed:
 
 ```bash
 gcloud --version
-gemini --version
 agy --version
 colab --help
 ```
@@ -90,25 +88,7 @@ agy
 
 ---
 
-### 3. Gemini CLI (`gemini`)
-
-Launch `gemini` inside the container (`NO_BROWSER=true` is already set):
-
-```bash
-gemini
-```
-
-1. Select **Login with Google** (or run `/auth` inside the TUI to switch auth methods later).
-2. Copy the printed sign-in URL and open it in your local browser.
-3. Sign in with your Google Account, copy the authorization code, and paste it back into the terminal prompt.
-
-> **Fallbacks:**
-> - **Transfer local OAuth credentials:** If you prefer signing in on a machine with a browser, log in locally and copy `~/.gemini/oauth_creds.json` into the container's `/home/dev/.gemini/oauth_creds.json`.
-> - **Use a Gemini API key:** Generate a key in [Google AI Studio](https://aistudio.google.com/app/api-keys) and run `export GEMINI_API_KEY="your-api-key"` (add to `~/.bashrc` to persist).
-
----
-
-### 4. Google Colab CLI (`colab`)
+### 3. Google Colab CLI (`colab`)
 
 The default `colab` OAuth2 flow expects a local desktop browser and keyring. In a headless container, authenticate via **ADC (`--auth=adc`)** using the `gcloud auth application-default login` command from [Step 1](#1-google-cloud-cli-gcloud):
 

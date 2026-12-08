@@ -34,13 +34,10 @@ RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
     && CLOUDSDK_SKIP_PY_COMPILATION=1 apt-get install -y --no-install-recommends google-cloud-cli \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Install Gemini CLI globally
-RUN npm install -g @google/gemini-cli && npm cache clean --force
-
-# 3. Install uv globally
+# 2. Install uv globally
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
-# 4. Create non-root developer user (re-map built-in 'node' uid 1000 -> 'dev')
+# 3. Create non-root developer user (re-map built-in 'node' uid 1000 -> 'dev')
 #    and preserve /opt/cli-tools/bin in login shells (e.g., tmux, bash -l)
 RUN usermod -l dev -d /home/dev -m node \
     && groupmod -n dev node \
@@ -51,7 +48,7 @@ RUN usermod -l dev -d /home/dev -m node \
     && mkdir -p /workspace /opt/cli-tools/bin \
     && chown -R dev:dev /home/dev /workspace /opt/cli-tools
 
-# 5. Install Antigravity CLI (agy) & Google Colab CLI (colab) under /opt/cli-tools
+# 4. Install Antigravity CLI (agy) & Google Colab CLI (colab) under /opt/cli-tools
 #    so mounting a persistent volume on /home/dev never hides installed binaries or runtimes.
 USER dev
 ENV HOME=/home/dev \

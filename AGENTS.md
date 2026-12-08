@@ -8,7 +8,7 @@ Guidance for AI coding agents working in the `google-ai-cli` repository.
 
 ## Repository Layout
 
-- `Dockerfile` — Debian Trixie (`node:24-trixie-slim`) image installing `gcloud`, `gemini`, `agy`, `colab`, `uv`, and core CLI utilities.
+- `Dockerfile` — Debian Trixie (`node:24-trixie-slim`) image installing `gcloud`, `agy`, `colab`, `uv`, and core CLI utilities.
 - `docker-compose.yml` — Service definition with persistent `ai-cli-home` (`/home/dev`) and `ai-cli-workspace` (`/workspace`) volumes plus headless OAuth environment variables.
 - `README.md` — Project overview, quick start, and step-by-step headless Google login guide for each CLI.
 - `.dockerignore` / `.gitignore` — Build context and git exclusions.
@@ -36,7 +36,6 @@ All credential and config directories live inside `/home/dev` (persisted by the 
 | CLI | Binary Location | Install Source | Persisted Config / Auth |
 | --- | --- | --- | --- |
 | `gcloud` | `/usr/bin/gcloud` | `google-cloud-cli` (Google Cloud apt repo) | `/home/dev/.config/gcloud/` |
-| `gemini` | `/usr/local/bin/gemini` | `@google/gemini-cli` (`npm -g`) | `/home/dev/.gemini/` |
 | `agy` | `/opt/cli-tools/bin/agy` | `https://antigravity.google/cli/install.sh` | `/home/dev/.gemini/` |
 | `colab` | `/opt/cli-tools/bin/colab` | `google-colab-cli` (`uv tool`) | Uses `gcloud` ADC (`--auth=adc`) in headless containers |
 
@@ -49,5 +48,5 @@ All credential and config directories live inside `/home/dev` (persisted by the 
   ```bash
   docker compose config
   docker compose build
-  docker compose run --rm google-ai-cli bash -lc 'gcloud --version && gemini --version && agy --version && colab --help'
+  docker compose run --rm google-ai-cli bash -lc 'gcloud --version && agy --version && colab --help'
   ```

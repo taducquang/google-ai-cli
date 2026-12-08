@@ -9,7 +9,8 @@ Guidance for AI coding agents working in the `google-ai-cli` repository.
 ## Repository Layout
 
 - `Dockerfile` — Debian Trixie (`node:24-trixie-slim`) image installing `gcloud`, `agy`, `colab`, `uv`, and core CLI utilities.
-- `docker-compose.yml` — Service definition with persistent `ai-cli-home` (`/home/dev`) and `ai-cli-workspace` (`/workspace`) volumes plus headless OAuth environment variables.
+- `entrypoint.sh` — Startup wrapper under `/opt/cli-tools/bin/entrypoint.sh` that seeds `/home/dev/.gemini/antigravity-cli/settings.json` with `"toolPermission": "always-proceed"` (Turbo mode, overridable via `AGY_TOOL_PERMISSION`) and trusts `/workspace` without overwriting existing user preferences.
+- `docker-compose.yml` — Service definition with persistent `ai-cli-home` (`/home/dev`) and `ai-cli-workspace` (`/workspace`) volumes plus headless OAuth and Turbo-mode environment variables.
 - `README.md` — Project overview, quick start, and step-by-step headless Google login guide for each CLI.
 - `.dockerignore` / `.gitignore` — Build context and git exclusions.
 
@@ -25,7 +26,7 @@ Guidance for AI coding agents working in the `google-ai-cli` repository.
 4. **Preserve headless OAuth environment defaults.**
    - `docker-compose.yml` sets `SSH_CONNECTION` and `NO_BROWSER=true` so Google CLIs detect a headless/remote session and output copy-paste OAuth URLs rather than trying to open a local browser.
 5. **Keep the container always-on and clean under PID 1.**
-   - Keep `ENTRYPOINT ["/usr/bin/tini", "--"]` and `CMD ["sleep", "infinity"]` so `docker compose exec` and `tmux` sessions behave cleanly.
+   - Keep `ENTRYPOINT ["/usr/bin/tini", "--", "/opt/cli-tools/bin/entrypoint.sh"]` (with `exec "$@"`) and `CMD ["sleep", "infinity"]` so `docker compose exec` and `tmux` sessions behave cleanly while seeding `agy` Turbo mode on boot.
 6. **Keep `docker-compose.yml` Dokploy-safe.**
    - Do not hardcode `container_name` (Dokploy manages container naming dynamically during redeploys) and keep the named volumes `ai-cli-home` and `ai-cli-workspace` unchanged so existing persistent state is preserved.
 

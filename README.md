@@ -84,6 +84,8 @@ agy
   agy --remote-control
   ```
 
+> **Turbo mode by default:** On first boot, `/opt/cli-tools/bin/entrypoint.sh` seeds `/home/dev/.gemini/antigravity-cli/settings.json` with `"toolPermission": "always-proceed"` (Turbo mode) and trusts `/workspace` so `agy` runs commands and edits without interactive approval prompts inside the isolated container. Override with `AGY_TOOL_PERMISSION` (e.g. `request-review` or `proceed-in-sandbox`), or edit `settings.json` / run `/config` in `agy`.
+>
 > **Alternatives:** You can also authenticate `agy` with GCP ADC (`export AGY_ADC_AUTH=true`) or a Gemini API key (`"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json` with `GEMINI_API_KEY` exported).
 
 ---

@@ -61,6 +61,10 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /opt
     && UV_CACHE_DIR=/tmp/uv-cache uv tool install google-colab-cli \
     && rm -rf /tmp/uv-cache /home/dev/.cache
 
+COPY --chown=dev:dev --chmod=755 entrypoint.sh /opt/cli-tools/bin/entrypoint.sh
+
+ENV AGY_TOOL_PERMISSION=always-proceed
+
 WORKDIR /workspace
-ENTRYPOINT ["/usr/bin/tini", "--"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/opt/cli-tools/bin/entrypoint.sh"]
 CMD ["sleep", "infinity"]

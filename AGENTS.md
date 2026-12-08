@@ -8,16 +8,16 @@ Guidance for AI coding agents working in the `google-ai-cli` repository.
 
 ## Repository Layout
 
-- `Dockerfile` — Debian Bookworm (`node:22-bookworm-slim`) image installing `gcloud`, `gemini`, `agy`, `colab`, `uv`, and core CLI utilities.
+- `Dockerfile` — Debian Trixie (`node:24-trixie-slim`) image installing `gcloud`, `gemini`, `agy`, `colab`, `uv`, and core CLI utilities.
 - `docker-compose.yml` — Service definition with persistent `ai-cli-home` (`/home/dev`) and `ai-cli-workspace` (`/workspace`) volumes plus headless OAuth environment variables.
 - `README.md` — Project overview, quick start, and step-by-step headless Google login guide for each CLI.
 - `.dockerignore` / `.gitignore` — Build context and git exclusions.
 
 ## Architecture Invariants (Do Not Break)
 
-1. **Never install CLI binaries exclusively inside `/home/dev`.**
+1. **Never install CLI binaries or tool runtimes exclusively inside `/home/dev`.**
    - `/home/dev` is mounted as a persistent Docker volume (`ai-cli-home`), which shadows any image-layer files placed under `/home/dev` on first mount.
-   - Place binaries in `/usr/bin`, `/usr/local/bin`, or `/opt/cli-tools/bin` (and keep `UV_TOOL_DIR` / `UV_TOOL_BIN_DIR` under `/opt/cli-tools`).
+   - Place binaries in `/usr/bin`, `/usr/local/bin`, or `/opt/cli-tools/bin`, keep `UV_TOOL_DIR` / `UV_TOOL_BIN_DIR` / `UV_PYTHON_INSTALL_DIR` under `/opt/cli-tools`, and preserve `/etc/profile.d/cli-tools.sh` so login shells (`tmux`, `bash -l`) keep `/opt/cli-tools/bin` in `PATH`.
 2. **Maintain `linux/amd64` and `linux/arm64` compatibility.**
    - Any apt packages, installer scripts, or downloaded binaries added to `Dockerfile` must work natively on both architectures.
 3. **Preserve the non-root `dev` user (UID 1000).**
@@ -25,7 +25,9 @@ Guidance for AI coding agents working in the `google-ai-cli` repository.
 4. **Preserve headless OAuth environment defaults.**
    - `docker-compose.yml` sets `SSH_CONNECTION` and `NO_BROWSER=true` so Google CLIs detect a headless/remote session and output copy-paste OAuth URLs rather than trying to open a local browser.
 5. **Keep the container always-on and clean under PID 1.**
-   - Keep `ENTRYPOINT ["/usr/bin/tini", "--"]` and `CMD ["sleep", "infinity"]` so `docker exec` and `tmux` sessions behave cleanly.
+   - Keep `ENTRYPOINT ["/usr/bin/tini", "--"]` and `CMD ["sleep", "infinity"]` so `docker compose exec` and `tmux` sessions behave cleanly.
+6. **Keep `docker-compose.yml` Dokploy-safe.**
+   - Do not hardcode `container_name` (Dokploy manages container naming dynamically during redeploys) and keep the named volumes `ai-cli-home` and `ai-cli-workspace` unchanged so existing persistent state is preserved.
 
 ## Bundled CLIs & Credential Paths
 

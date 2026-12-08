@@ -1,6 +1,9 @@
-FROM node:22-bookworm-slim
+FROM node:24-trixie-slim
 
-ENV DEBIAN_FRONTEND=noninteractive
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     apt-transport-https \
     bash \
@@ -28,7 +31,7 @@ RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
         > /etc/apt/sources.list.d/google-cloud-sdk.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends google-cloud-cli \
+    && CLOUDSDK_SKIP_PY_COMPILATION=1 apt-get install -y --no-install-recommends google-cloud-cli \
     && rm -rf /var/lib/apt/lists/*
 
 # 2. Install Gemini CLI globally
@@ -38,25 +41,28 @@ RUN npm install -g @google/gemini-cli && npm cache clean --force
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 # 4. Create non-root developer user (re-map built-in 'node' uid 1000 -> 'dev')
+#    and preserve /opt/cli-tools/bin in login shells (e.g., tmux, bash -l)
 RUN usermod -l dev -d /home/dev -m node \
     && groupmod -n dev node \
     && echo "dev ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/dev \
     && chmod 0440 /etc/sudoers.d/dev \
-    && mkdir -p /workspace /opt/cli-tools \
+    && printf 'export PATH="/opt/cli-tools/bin:$HOME/.local/bin:$PATH"\n' > /etc/profile.d/cli-tools.sh \
+    && chmod 0644 /etc/profile.d/cli-tools.sh \
+    && mkdir -p /workspace /opt/cli-tools/bin \
     && chown -R dev:dev /home/dev /workspace /opt/cli-tools
 
 # 5. Install Antigravity CLI (agy) & Google Colab CLI (colab) under /opt/cli-tools
-#    so mounting a persistent volume on /home/dev never hides installed binaries.
+#    so mounting a persistent volume on /home/dev never hides installed binaries or runtimes.
 USER dev
 ENV HOME=/home/dev \
     UV_TOOL_DIR=/opt/cli-tools/uv-tools \
     UV_TOOL_BIN_DIR=/opt/cli-tools/bin \
+    UV_PYTHON_INSTALL_DIR=/opt/cli-tools/uv-python \
     PATH="/opt/cli-tools/bin:/home/dev/.local/bin:${PATH}"
 
-RUN mkdir -p /opt/cli-tools/bin \
-    && curl -fsSL https://antigravity.google/cli/install.sh | bash \
-    && if [ -x /home/dev/.local/bin/agy ]; then cp -a /home/dev/.local/bin/agy /opt/cli-tools/bin/agy; fi \
-    && uv tool install google-colab-cli
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /opt/cli-tools/bin \
+    && UV_CACHE_DIR=/tmp/uv-cache uv tool install google-colab-cli \
+    && rm -rf /tmp/uv-cache /home/dev/.cache
 
 WORKDIR /workspace
 ENTRYPOINT ["/usr/bin/tini", "--"]

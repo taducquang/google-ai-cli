@@ -8,7 +8,7 @@ Lightweight, multi-architecture (`linux/amd64` & `linux/arm64`) always-on Docker
 - **Gemini CLI (`gemini`)** — installed via `@google/gemini-cli`
 - **Google Colab CLI (`colab`)** — installed via `google-colab-cli` (`uv tool`)
 - **Google Cloud CLI (`gcloud`)** — installed via Google's official `google-cloud-cli` apt repository (GCP, Vertex AI, and headless ADC auth for Colab/Antigravity)
-- **Utilities** — `node` 22, `python3`, `uv`, `git`, `tmux`, `ripgrep`, `jq`, `curl`, `openssh-client`, `tini`, running as non-root user `dev` (UID `1000`, passwordless `sudo`)
+- **Utilities** — `node` 24 LTS (Debian 13 Trixie), `python3` (3.13), `uv`, `git`, `tmux`, `ripgrep`, `jq`, `curl`, `openssh-client`, `tini`, running as non-root user `dev` (UID `1000`, passwordless `sudo`)
 
 All CLI binaries live outside `/home/dev` (in `/opt/cli-tools/bin`, `/usr/local/bin`, and `/usr/bin`), so mounting a persistent Docker volume on `/home/dev` keeps OAuth credentials and configs across rebuilds without shadowing installed binaries.
 
@@ -16,7 +16,7 @@ All CLI binaries live outside `/home/dev` (in `/opt/cli-tools/bin`, `/usr/local/
 
 ```bash
 docker compose up -d --build
-docker exec -it google-ai-cli bash
+docker compose exec google-ai-cli bash
 ```
 
 Verify all CLIs are installed:

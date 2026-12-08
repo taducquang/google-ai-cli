@@ -49,5 +49,5 @@ All credential and config directories live inside `/home/dev` (persisted by the 
   ```bash
   docker compose config
   docker compose build
-  docker compose run --rm google-ai-cli bash -lc 'gcloud --version && gemini --version && agy --version && colab --version'
+  docker compose run --rm google-ai-cli bash -lc 'gcloud --version && gemini --version && agy --version && colab --help'
   ```

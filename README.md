@@ -25,7 +25,7 @@ Verify all CLIs are installed:
 gcloud --version
 gemini --version
 agy --version
-colab --version
+colab --help
 ```
 
 ## Logging In with Google (Headless / VPS / Remote Server)

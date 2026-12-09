@@ -49,4 +49,26 @@ if changed or not path.is_file():
 PY
 fi
 
+# Configure Git identity and GitHub CLI credential helper when env vars are provided.
+if [ -n "${GIT_USER_NAME:-}" ] && [ -z "$(git config --global user.name 2>/dev/null || true)" ]; then
+  git config --global user.name "${GIT_USER_NAME}"
+fi
+if [ -n "${GIT_USER_EMAIL:-}" ] && [ -z "$(git config --global user.email 2>/dev/null || true)" ]; then
+  git config --global user.email "${GIT_USER_EMAIL}"
+fi
+if [ -z "$(git config --global init.defaultBranch 2>/dev/null || true)" ]; then
+  git config --global init.defaultBranch main
+fi
+if ! git config --global --get-all safe.directory 2>/dev/null | grep -qx '\*'; then
+  git config --global --add safe.directory '*'
+fi
+if { [ -n "${GH_TOKEN:-}" ] || [ -n "${GITHUB_TOKEN:-}" ]; } && command -v gh >/dev/null 2>&1; then
+  gh auth setup-git --hostname github.com >/dev/null 2>&1 || true
+fi
+
+# Optionally auto-start Antigravity CLI remote-control daemon on container boot.
+if [ "${AGY_REMOTE_CONTROL:-false}" = "true" ] && command -v agy >/dev/null 2>&1; then
+  agy remote-control start >/dev/null 2>&1 || true
+fi
+
 exec "$@"

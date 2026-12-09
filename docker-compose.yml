@@ -16,6 +16,13 @@ services:
       NO_BROWSER: "true"
       # Default Antigravity CLI permission preset inside the container ("always-proceed" = Turbo mode)
       AGY_TOOL_PERMISSION: "${AGY_TOOL_PERMISSION:-always-proceed}"
+      # Optional: auto-start `agy remote-control` background daemon on boot
+      AGY_REMOTE_CONTROL: "${AGY_REMOTE_CONTROL:-false}"
+      # Optional: GitHub CLI & Git HTTPS authentication (set in .env / Dokploy env, never commit tokens)
+      GH_TOKEN: "${GH_TOKEN:-}"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+      GIT_USER_NAME: "${GIT_USER_NAME:-}"
+      GIT_USER_EMAIL: "${GIT_USER_EMAIL:-}"
     volumes:
       - ai-cli-home:/home/dev
       - ai-cli-workspace:/workspace

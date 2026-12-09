@@ -7,6 +7,7 @@ Lightweight, multi-architecture (`linux/amd64` & `linux/arm64`) always-on Docker
 - **Antigravity CLI (`agy`)** — installed via official `https://antigravity.google/cli/install.sh`
 - **Google Colab CLI (`colab`)** — installed via `google-colab-cli` (`uv tool`)
 - **Google Cloud CLI (`gcloud`)** — installed via Google's official `google-cloud-cli` apt repository (GCP, Vertex AI, and headless ADC auth for Colab/Antigravity)
+- **GitHub CLI (`gh`)** — installed via GitHub's official apt repository (supports `GH_TOKEN` / `GITHUB_TOKEN`, automatic `gh auth setup-git`, and optional `GIT_USER_NAME` / `GIT_USER_EMAIL`)
 - **Utilities** — `node` 24 LTS (Debian 13 Trixie), `python3` (3.13), `uv`, `git`, `tmux`, `ripgrep`, `jq`, `curl`, `openssh-client`, `tini`, running as non-root user `dev` (UID `1000`, passwordless `sudo`)
 
 All CLI binaries live outside `/home/dev` (in `/opt/cli-tools/bin`, `/usr/local/bin`, and `/usr/bin`), so mounting a persistent Docker volume on `/home/dev` keeps OAuth credentials and configs across rebuilds without shadowing installed binaries.
